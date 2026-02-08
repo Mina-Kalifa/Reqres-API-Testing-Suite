@@ -1,0 +1,834 @@
+{
+	"info": {
+		"_postman_id": "9a225fd7-3eb9-42c8-8ec6-f74ec8437cfa",
+		"name": "user-management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33138183",
+		"_collection_link": "https://workshop-7376.postman.co/workspace/ReqRes-API~1717a315-8591-4a56-8aef-5c9d705deab3/collection/33138183-9a225fd7-3eb9-42c8-8ec6-f74ec8437cfa?action=share&source=collection_link&creator=33138183"
+	},
+	"item": [
+		{
+			"name": "get users",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Only continue if status is 200\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            page: { type: \"integer\" },\r",
+							"            per_page: { type: \"integer\" },\r",
+							"            total: { type: \"integer\" },\r",
+							"            total_pages: { type: \"integer\" },\r",
+							"            data: {\r",
+							"                type: \"array\",\r",
+							"                items: {\r",
+							"                    type: \"object\",\r",
+							"                    properties: {\r",
+							"                        id: { type: \"integer\" },\r",
+							"                        email: { type: \"string\", minLength: 1 },\r",
+							"                        first_name: { type: \"string\", minLength: 1 },\r",
+							"                        last_name: { type: \"string\", minLength: 1 },\r",
+							"                        avatar: { type: \"string\", minLength: 1 }\r",
+							"                    },\r",
+							"                    required: [\"id\", \"email\", \"first_name\", \"last_name\", \"avatar\"],\r",
+							"                    additionalProperties: false\r",
+							"                }\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: {\r",
+							"                type: \"object\"\r",
+							"            }\r",
+							"        },\r",
+							"        required: [\"page\", \"per_page\", \"total\", \"total_pages\", \"data\", \"support\", \"_meta\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Data Array\r",
+							"    // ===========================\r",
+							"    pm.test(\"Data array is not empty\", function () {\r",
+							"        pm.expect(responseData.data).to.be.an(\"array\").that.is.not.empty;\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Each user has valid id, email, first_name, last_name, and avatar\", function () {\r",
+							"        responseData.data.forEach(user => {\r",
+							"            pm.expect(user.id).to.be.a(\"number\").above(0);\r",
+							"            pm.expect(user.email).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"            pm.expect(user.first_name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"            pm.expect(user.last_name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"            pm.expect(user.avatar).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        });\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Pagination Checks\r",
+							"    // ===========================\r",
+							"    pm.test(\"Page and per_page are positive numbers\", function () {\r",
+							"        pm.expect(responseData.page).to.be.a(\"number\").above(0);\r",
+							"        pm.expect(responseData.per_page).to.be.a(\"number\").above(0);\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Total and total_pages are positive numbers\", function () {\r",
+							"        pm.expect(responseData.total).to.be.a(\"number\").above(0);\r",
+							"        pm.expect(responseData.total_pages).to.be.a(\"number\").above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent get users with invalid page number",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400 or 404 for invalid page\", function () {\r",
+							"    pm.expect([400, 404]).to.include(pm.response.code);\r",
+							"});\r",
+							"\r",
+							"const res = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Error message exists\", function () {\r",
+							"    pm.expect(res.error).to.exist;\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}?page=-1",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "-1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get specific user using id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Only continue if status is 200\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    id: { type: \"integer\" },\r",
+							"                    email: { type: \"string\", minLength: 1 },\r",
+							"                    first_name: { type: \"string\", minLength: 1 },\r",
+							"                    last_name: { type: \"string\", minLength: 1 },\r",
+							"                    avatar: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"id\", \"email\", \"first_name\", \"last_name\", \"avatar\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: { type: \"object\" }\r",
+							"        },\r",
+							"        required: [\"data\", \"support\", \"_meta\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate User Data\r",
+							"    // ===========================\r",
+							"    const user = responseData.data;\r",
+							"    const isUserValid = user &&\r",
+							"        typeof user.id === \"number\" && user.id > 0 &&\r",
+							"        typeof user.email === \"string\" && user.email.length > 0 &&\r",
+							"        typeof user.first_name === \"string\" && user.first_name.length > 0 &&\r",
+							"        typeof user.last_name === \"string\" && user.last_name.length > 0 &&\r",
+							"        typeof user.avatar === \"string\" && user.avatar.length > 0;\r",
+							"\r",
+							"    pm.test(\"User data is valid\", function () {\r",
+							"        pm.expect(isUserValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣a Check ID matches requested user ID\r",
+							"    // ===========================\r",
+							"    const requestedUserId = parseInt(pm.variables.get(\"user-id\"));\r",
+							"    pm.test(`Returned user ID matches requested ID (${requestedUserId})`, function () {\r",
+							"        pm.expect(user.id).to.eql(requestedUserId);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate Support Info\r",
+							"    // ===========================\r",
+							"    const support = responseData.support;\r",
+							"    const isSupportValid = support &&\r",
+							"        typeof support.url === \"string\" && support.url.length > 0 &&\r",
+							"        typeof support.text === \"string\" && support.text.length > 0;\r",
+							"\r",
+							"    pm.test(\"Support info is valid\", function () {\r",
+							"        pm.expect(isSupportValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    \r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent get specific user not exist",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404 when user not found\", function () {\r",
+							"    pm.response.to.have.status(404);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/-1",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"-1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update complete specific user",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Only continue if status is 200\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    id: { type: \"integer\" },\r",
+							"                    email: { type: \"string\", minLength: 1 },\r",
+							"                    first_name: { type: \"string\", minLength: 1 },\r",
+							"                    last_name: { type: \"string\", minLength: 1 },\r",
+							"                    avatar: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"id\", \"email\", \"first_name\", \"last_name\", \"avatar\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: { type: \"object\" },\r",
+							"            updatedAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"data\", \"support\", \"_meta\", \"updatedAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate User Data\r",
+							"    // ===========================\r",
+							"    const user = responseData.data;\r",
+							"    const isUserValid = user &&\r",
+							"        typeof user.id === \"number\" && user.id > 0 &&\r",
+							"        typeof user.email === \"string\" && user.email.length > 0 &&\r",
+							"        typeof user.first_name === \"string\" && user.first_name.length > 0 &&\r",
+							"        typeof user.last_name === \"string\" && user.last_name.length > 0 &&\r",
+							"        typeof user.avatar === \"string\" && user.avatar.length > 0;\r",
+							"\r",
+							"    pm.test(\"User data is valid\", function () {\r",
+							"        pm.expect(isUserValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣a Check ID matches requested user ID\r",
+							"    // ===========================\r",
+							"    const requestedUserId = parseInt(pm.variables.get(\"user-id\")); // pass updated user ID in env or collection variable\r",
+							"    pm.test(`Returned user ID matches requested ID (${requestedUserId})`, function () {\r",
+							"        pm.expect(user.id).to.eql(requestedUserId);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣b Validate updatedAt field\r",
+							"    // ===========================\r",
+							"    pm.test(\"updatedAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.updatedAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.updatedAt);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate Support Info\r",
+							"    // ===========================\r",
+							"    const support = responseData.support;\r",
+							"    const isSupportValid = support &&\r",
+							"        typeof support.url === \"string\" && support.url.length > 0 &&\r",
+							"        typeof support.text === \"string\" && support.text.length > 0;\r",
+							"\r",
+							"    pm.test(\"Support info is valid\", function () {\r",
+							"        pm.expect(isSupportValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Conditionally Store Environment Variables\r",
+							"    // ===========================\r",
+							"    if (isUserValid) {\r",
+							"        pm.environment.set(\"user-id\", user.id);\r",
+							"        pm.environment.set(\"user-email\", user.email);\r",
+							"        console.log(\"Stored user-id:\", user.id);\r",
+							"        console.log(\"Stored user-email:\", user.email);\r",
+							"    } else {\r",
+							"        console.warn(\"User data invalid. Not storing environment variables.\");\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"data\": {\r\n        \"id\": {{user-id}},\r\n        \"email\": \"roberdaniel@reqres.in\",\r\n        \"first_name\": \"Rober\",\r\n        \"last_name\": \"Sameh\",\r\n        \"avatar\": \"https://reqres.in/img/faces/5-image.jpg\"\r\n    },\r\n    \"support\": {\r\n        \"url\": \"https://contentcaddy.io?utm_source=reqres&utm_medium=json&utm_campaign=referral\",\r\n        \"text\": \"Tired of writing endless social media content? Let Content Caddy generate it for you.\"\r\n    },\r\n    \"_meta\": {\r\n        \"powered_by\": \"🚀 ReqRes - Deploy backends in 30 seconds\",\r\n        \"upgrade_url\": \"https://app.reqres.in/upgrade\",\r\n        \"docs_url\": \"https://reqres.in\",\r\n        \"template_gallery\": \"https://app.reqres.in/templates\",\r\n        \"message\": \"This API is powered by ReqRes. Deploy your own backend in 30 seconds!\",\r\n        \"features\": [\r\n            \"30 Second Backend Templates\",\r\n            \"Custom API Endpoints\",\r\n            \"Data Persistence\",\r\n            \"Real-time Analytics\"\r\n        ],\r\n        \"upgrade_cta\": \"Upgrade to Pro for unlimited requests, custom endpoints, and data persistence\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent update complete specific user with missing required information",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status is 400 when body is incomplete\", function () {\r",
+							"    pm.expect([400, 422]).to.include(pm.response.code);\r",
+							"});\r",
+							"\r",
+							"const res = pm.response.json();\r",
+							"pm.test(\"Error message exists\", function () {\r",
+							"    pm.expect(res.error).to.eql(\"Bad Request\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"data\": {\r\n        \"id\": {{user-id}},\r\n        \"email\": \"roberdaniel@reqres.in\",\r\n        \"first_name\": \"Rober\"\r\n    },\r\n    \"_meta\": {\r\n        \"powered_by\": \"🚀 ReqRes - Deploy backends in 30 seconds\",\r\n        \"upgrade_url\": \"https://app.reqres.in/upgrade\",\r\n        \"docs_url\": \"https://reqres.in\",\r\n        \"template_gallery\": \"https://app.reqres.in/templates\",\r\n        \"message\": \"This API is powered by ReqRes. Deploy your own backend in 30 seconds!\",\r\n        \"features\": [\r\n            \"30 Second Backend Templates\",\r\n            \"Custom API Endpoints\",\r\n            \"Data Persistence\",\r\n            \"Real-time Analytics\"\r\n        ],\r\n        \"upgrade_cta\": \"Upgrade to Pro for unlimited requests, custom endpoints, and data persistence\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update partial specific user",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Only continue if status is 200\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    first_name: { type: \"string\", minLength: 1 },\r",
+							"                    last_name: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"first_name\", \"last_name\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            updatedAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"data\", \"updatedAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate User Partial Data\r",
+							"    // ===========================\r",
+							"    const user = responseData.data;\r",
+							"    const isUserValid = user &&\r",
+							"        typeof user.first_name === \"string\" && user.first_name.length > 0 &&\r",
+							"        typeof user.last_name === \"string\" && user.last_name.length > 0;\r",
+							"\r",
+							"    pm.test(\"User partial data is valid\", function () {\r",
+							"        pm.expect(isUserValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate updatedAt field\r",
+							"    // ===========================\r",
+							"    pm.test(\"updatedAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.updatedAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.updatedAt);\r",
+							"    });\r",
+							"\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"data\": {\r\n        \"first_name\": \"Mina\",\r\n        \"last_name\": \"Khalifa\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent update partial specific user with empty body",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Empty PATCH body returns error\", function () {\r",
+							"    pm.expect([400, 422]).to.include(pm.response.code);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "delete specific user",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 204\", function () {\r",
+							"    pm.response.to.have.status(204);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{user-endpoint}}/{{user-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{user-endpoint}}",
+						"{{user-id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "user-endpoint",
+			"value": "users"
+		}
+	]
+}

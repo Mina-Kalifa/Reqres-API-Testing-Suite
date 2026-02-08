@@ -1,0 +1,10 @@
+{
+  "validPage": 2,
+  "invalidPage": -1,
+  "validUserId": 2,
+  "nonExistentUserId": 23,
+  "updateUserPayload": {
+    "name": "Mina",
+    "job": "Tester"
+  }
+}

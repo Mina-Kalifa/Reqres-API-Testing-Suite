@@ -1,0 +1,19 @@
+{
+  "baseUrl": "https://reqres.in",
+  "headers": {
+    "x-api-key": "reqres-free-v1",
+    "accept": "*/*",
+    "content-type": "application/json",
+    "Authorization": "Bearer reqres-free-v1"
+  },
+  "users": [
+    {
+      "email": "eve.holt@reqres.in",
+      "password": "pistol"
+    },
+    {
+      "email": "peter@klaven",
+      "password": ""
+    }
+  ]
+}

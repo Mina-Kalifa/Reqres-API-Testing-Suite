@@ -1,0 +1,688 @@
+{
+	"info": {
+		"_postman_id": "b1385f8b-2776-4548-93dc-38e4c0e47943",
+		"name": "authentication",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33138183",
+		"_collection_link": "https://workshop-7376.postman.co/workspace/ReqRes-API~1717a315-8591-4a56-8aef-5c9d705deab3/collection/33138183-b1385f8b-2776-4548-93dc-38e4c0e47943?action=share&source=collection_link&creator=33138183"
+	},
+	"item": [
+		{
+			"name": "register",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// ===========================\r",
+							"// 2️⃣ Only proceed if status is 200\r",
+							"// ===========================\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            id: { type: \"integer\" },\r",
+							"            token: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"id\", \"token\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Response Values Validation\r",
+							"    // ===========================\r",
+							"    const isIdValid = responseData.id && typeof responseData.id === \"number\" && responseData.id > 0;\r",
+							"    const isTokenValid = responseData.token && typeof responseData.token === \"string\" && responseData.token.length > 0;\r",
+							"\r",
+							"    pm.test(\"ID is a valid number greater than 0\", function () {\r",
+							"        pm.expect(isIdValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    pm.test(\"Token is a valid non-empty string\", function () {\r",
+							"        pm.expect(isTokenValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Store Environment Variables Only If Valid\r",
+							"    // ===========================\r",
+							"    if (isIdValid) {\r",
+							"        pm.environment.set(\"user-id\", responseData.id);\r",
+							"        console.log(\"Stored user-id:\", responseData.id);\r",
+							"    } else {\r",
+							"        console.warn(\"ID is invalid. Not storing in environment.\");\r",
+							"    }\r",
+							"\r",
+							"    if (isTokenValid) {\r",
+							"        pm.environment.set(\"user-token\", responseData.token);\r",
+							"        console.log(\"Stored user-token:\", responseData.token);\r",
+							"    } else {\r",
+							"        console.warn(\"Token is invalid. Not storing in environment.\");\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is less than 500ms\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Skipping further tests because status code is not 200\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"eve.holt@reqres.in\",\n    \"password\": \"pistol\"\n}\n"
+				},
+				"url": {
+					"raw": "{{url}}/register",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent register with email already exist",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 400 for existing email\", function () {\r",
+							"    pm.response.to.have.status(400);\r",
+							"});\r",
+							"\r",
+							"// Parse response JSON\r",
+							"const responseData = pm.response.json();\r",
+							"\r",
+							"// ===========================\r",
+							"// 2️⃣ Validate error key exists\r",
+							"// ===========================\r",
+							"pm.test(\"'error' field exists\", function () {\r",
+							"    pm.expect(responseData).to.have.property(\"error\");\r",
+							"});\r",
+							"\r",
+							"// ===========================\r",
+							"// 3️⃣ Validate correct error message\r",
+							"// ===========================\r",
+							"pm.test(\"Error message indicates email already exists\", function () {\r",
+							"    pm.expect(responseData.error).to.match(/email already exists/i);\r",
+							"});\r",
+							"\r",
+							"// ===========================\r",
+							"// 4️⃣ Response Time Check\r",
+							"// ===========================\r",
+							"pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"eve.holt@reqres.in\",\n    \"password\": \"123456\"\n}\n"
+				},
+				"url": {
+					"raw": "{{url}}/register",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "login with valid email and password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Check Status Code\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Proceed only if status is 200\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            token: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"token\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    const isSchemaValid = tv4.validate(responseData, schema);\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(isSchemaValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Token Value\r",
+							"    // ===========================\r",
+							"    const isTokenValid = responseData.token && typeof responseData.token === \"string\" && responseData.token.length > 0;\r",
+							"\r",
+							"    pm.test(\"Token is a valid non-empty string\", function () {\r",
+							"        pm.expect(isTokenValid).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Conditionally Store Environment Variable\r",
+							"    // ===========================\r",
+							"    if (isTokenValid) {\r",
+							"        pm.environment.set(\"user-token\", responseData.token);\r",
+							"        console.log(\"Stored user-token:\", responseData.token);\r",
+							"    } else {\r",
+							"        console.warn(\"Token is invalid. Not storing.\");\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Optional: Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"eve.holt@reqres.in\",\n    \"password\": \"pistol\"\n}"
+				},
+				"url": {
+					"raw": "{{url}}/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent login with invalid email and valid password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 400 (Invalid Email)\", function () {\r",
+							"    pm.response.to.have.status(400);\r",
+							"});\r",
+							"\r",
+							"// Only run further checks if status code is correct\r",
+							"if (pm.response.code === 400) {\r",
+							"\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Validate Error Message\r",
+							"    // ===========================\r",
+							"    pm.test(\"Error message indicates user not found\", function () {\r",
+							"    pm.expect(responseData.error).to.match(/user not found/i);\r",
+							"    });\r",
+							"\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            error: { type: \"string\" }\r",
+							"        },\r",
+							"        required: [\"error\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<300ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(300);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Wrong status code. Skipping Email Format tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"mina@\",\n  \"password\": \"pistol\"\n}"
+				},
+				"url": {
+					"raw": "{{url}}/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent login with valid email and invalid password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 401 (Wrong Password)\", function () {\r",
+							"    pm.response.to.have.status(401);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 401) {\r",
+							"\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Validate Error Message\r",
+							"    // ===========================\r",
+							"    pm.test(\"Error message indicates invalid credentials\", function () {\r",
+							"        pm.expect(responseData.error).to.match(/invalid credentials|wrong password/i);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            error: { type: \"string\" }\r",
+							"        },\r",
+							"        required: [\"error\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Ensure token is NOT returned\r",
+							"    // ===========================\r",
+							"    pm.test(\"No token should be returned\", function () {\r",
+							"        pm.expect(responseData.token).to.be.undefined;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time < 300ms\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(300);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Wrong status code. Skipping Wrong Password tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"eve.holt@reqres.in\",\n  \"password\": \"123123\"\n}"
+				},
+				"url": {
+					"raw": "{{url}}/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "verify prevent login with empty email and password",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 400 (Empty Fields)\", function () {\r",
+							"    pm.response.to.have.status(400);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 400) {\r",
+							"\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Validate Correct Error Message\r",
+							"    // ===========================\r",
+							"    pm.test(\"Error message indicates fields cannot be empty\", function () {\r",
+							"        pm.expect(responseData.error).to.match(/Missing email or username/i);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            error: { type: \"string\" }\r",
+							"        },\r",
+							"        required: [\"error\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Ensure no user data is returned\r",
+							"    // ===========================\r",
+							"    pm.test(\"No user object should be returned\", function () {\r",
+							"        pm.expect(responseData.id).to.be.undefined;\r",
+							"        pm.expect(responseData.token).to.be.undefined;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time < 300ms\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(300);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Wrong status code. Skipping Empty Fields tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}"
+				},
+				"url": {
+					"raw": "{{url}}/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "logout",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/logout",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"logout"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

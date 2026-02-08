@@ -1,0 +1,387 @@
+{
+	"info": {
+		"_postman_id": "661fab3f-470d-4cf8-8ba1-8bf1bdea5ca3",
+		"name": "link-pro",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33138183",
+		"_collection_link": "https://workshop-7376.postman.co/workspace/ReqRes-API~1717a315-8591-4a56-8aef-5c9d705deab3/collection/33138183-661fab3f-470d-4cf8-8ba1-8bf1bdea5ca3?action=share&source=collection_link&creator=33138183"
+	},
+	"item": [
+		{
+			"name": "link clerk user with clerk sub",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 201) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            email: { type: \"string\", format: \"email\", minLength: 1 },\r",
+							"            id: { type: \"string\", minLength: 1 },\r",
+							"            createdAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"email\", \"id\", \"createdAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches the expected schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Email Format\r",
+							"    // ===========================\r",
+							"    pm.test(\"Email is valid\", function () {\r",
+							"        const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\r",
+							"        pm.expect(responseData.email).to.match(emailRegex);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate ID\r",
+							"    // ===========================\r",
+							"    pm.test(\"ID is a non-empty string\", function () {\r",
+							"        pm.expect(responseData.id).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Validate createdAt\r",
+							"    // ===========================\r",
+							"    pm.test(\"createdAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.createdAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.createdAt);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Optional: Store User Info\r",
+							"    // ===========================\r",
+							"    pm.collectionVariables.set(\"pro-user-id\", responseData.id);\r",
+							"    pm.collectionVariables.set(\"pro-user-email\", responseData.email);\r",
+							"    console.log(\"Stored user info:\", responseData.id, responseData.email);\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 8️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Authorization",
+						"value": "{{auth}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"user@example.com\"\n}"
+				},
+				"url": {
+					"raw": "{{url}}/{{clerk-endpoint}}/link-pro",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{clerk-endpoint}}",
+						"link-pro"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "auto-link clerk user with clerk sub",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200 or 201\", function () {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200 || pm.response.code === 201) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            id: { type: \"string\", minLength: 1 },      // subscription ID\r",
+							"            createdAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"id\", \"createdAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches expected schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate ID\r",
+							"    // ===========================\r",
+							"    pm.test(\"Subscription ID is non-empty\", function () {\r",
+							"        pm.expect(responseData.id).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate createdAt\r",
+							"    // ===========================\r",
+							"    pm.test(\"createdAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.createdAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.createdAt);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Optional: Store Subscription ID\r",
+							"    // ===========================\r",
+							"    pm.collectionVariables.set(\"auto-link-id\", responseData.id);\r",
+							"    console.log(\"Stored subscription-id:\", responseData.id);\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200/201. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Authorization",
+						"value": "{{auth}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{clerk-endpoint}}/auto-link-pro",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{clerk-endpoint}}",
+						"auto-link-pro"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "unlink current user pro sub",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200 or 201\", function () {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200 || pm.response.code === 201) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON (if present)\r",
+							"    // ===========================\r",
+							"    let responseData = {};\r",
+							"    if (pm.response.text()) {\r",
+							"        responseData = pm.response.json();\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation (if JSON returned)\r",
+							"    // ===========================\r",
+							"    if (Object.keys(responseData).length > 0) {\r",
+							"        const schema = {\r",
+							"            type: \"object\",\r",
+							"            properties: {\r",
+							"                id: { type: \"string\", minLength: 1 },\r",
+							"                createdAt: { type: \"string\", minLength: 1 }\r",
+							"            },\r",
+							"            required: [\"id\", \"createdAt\"],\r",
+							"            additionalProperties: false\r",
+							"        };\r",
+							"\r",
+							"        pm.test(\"Response matches expected schema\", function () {\r",
+							"            pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"        });\r",
+							"\r",
+							"        // ===========================\r",
+							"        // 4️⃣ Validate Unlinked Subscription ID\r",
+							"        // ===========================\r",
+							"        pm.test(\"Unlinked subscription ID is valid\", function () {\r",
+							"            pm.expect(responseData.id).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        });\r",
+							"\r",
+							"        // ===========================\r",
+							"        // 5️⃣ Validate createdAt\r",
+							"        // ===========================\r",
+							"        pm.test(\"createdAt is a valid ISO date string\", function () {\r",
+							"            const date = new Date(responseData.createdAt);\r",
+							"            pm.expect(date.toISOString()).to.eql(responseData.createdAt);\r",
+							"        });\r",
+							"\r",
+							"        // ===========================\r",
+							"        // 6️⃣ Clear Stored Subscription ID\r",
+							"        // ===========================\r",
+							"        pm.collectionVariables.unset(\"auto-link-id\");\r",
+							"        console.log(\"Unlinked subscription-id:\", responseData.id);\r",
+							"    } else {\r",
+							"        console.log(\"No JSON response returned. Assuming successful unlink.\");\r",
+							"        pm.collectionVariables.unset(\"subscription-id\");\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200/204. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "Authorization",
+						"value": "{{auth}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{clerk-endpoint}}/unlink-pro",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{clerk-endpoint}}",
+						"unlink-pro"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "clerk-endpoint",
+			"value": "clerk/"
+		},
+		{
+			"key": "pro-user-id",
+			"value": ""
+		},
+		{
+			"key": "pro-user-email",
+			"value": ""
+		}
+	]
+}

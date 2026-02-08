@@ -1,0 +1,642 @@
+{
+	"info": {
+		"_postman_id": "67c74eb9-b1e7-4dee-9bdb-b9334ba87b30",
+		"name": "resources-management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33138183",
+		"_collection_link": "https://workshop-7376.postman.co/workspace/ReqRes-API~1717a315-8591-4a56-8aef-5c9d705deab3/collection/33138183-67c74eb9-b1e7-4dee-9bdb-b9334ba87b30?action=share&source=collection_link&creator=33138183"
+	},
+	"item": [
+		{
+			"name": "get colors",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            page: { type: \"integer\" },\r",
+							"            per_page: { type: \"integer\" },\r",
+							"            total: { type: \"integer\" },\r",
+							"            total_pages: { type: \"integer\" },\r",
+							"            data: {\r",
+							"                type: \"array\",\r",
+							"                items: {\r",
+							"                    type: \"object\",\r",
+							"                    properties: {\r",
+							"                        id: { type: \"integer\" },\r",
+							"                        name: { type: \"string\", minLength: 1 },\r",
+							"                        year: { type: \"integer\" },\r",
+							"                        color: { type: \"string\", minLength: 4 },\r",
+							"                        pantone_value: { type: \"string\", minLength: 1 }\r",
+							"                    },\r",
+							"                    required: [\"id\", \"name\", \"year\", \"color\", \"pantone_value\"],\r",
+							"                    additionalProperties: false\r",
+							"                }\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: { type: \"object\" }\r",
+							"        },\r",
+							"        required: [\"page\", \"per_page\", \"total\", \"total_pages\", \"data\", \"support\", \"_meta\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Individual Colors\r",
+							"    // ===========================\r",
+							"    const colors = responseData.data;\r",
+							"\r",
+							"    pm.test(\"All color objects are valid\", function () {\r",
+							"        colors.forEach(color => {\r",
+							"            pm.expect(color.id).to.be.a(\"number\").and.to.be.above(0);\r",
+							"            pm.expect(color.name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"            pm.expect(color.year).to.be.a(\"number\").and.to.be.above(1900);\r",
+							"            pm.expect(color.color).to.match(/^#[0-9A-Fa-f]{6}$/); // valid hex color\r",
+							"            pm.expect(color.pantone_value).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        });\r",
+							"    });\r",
+							"\r",
+							"    if (colors.length > 0) {\r",
+							"        pm.collectionVariables.set(\"color-id\", responseData.data[2].id);\r",
+							"        console.log(\"Stored random-color-id:\", responseData.data[2].id);\r",
+							"    } else {\r",
+							"        console.warn(\"No colors found. Skipping random ID storage.\");\r",
+							"    }\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate Support Info\r",
+							"    // ===========================\r",
+							"    const support = responseData.support;\r",
+							"    pm.test(\"Support info is valid\", function () {\r",
+							"        pm.expect(support.url).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(support.text).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{color-endpoint}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{color-endpoint}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get specific color",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    id: { type: \"integer\" },\r",
+							"                    name: { type: \"string\", minLength: 1 },\r",
+							"                    year: { type: \"integer\" },\r",
+							"                    color: { type: \"string\", minLength: 4 },\r",
+							"                    pantone_value: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"id\", \"name\", \"year\", \"color\", \"pantone_value\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: { type: \"object\" }\r",
+							"        },\r",
+							"        required: [\"data\", \"support\", \"_meta\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Color Fields\r",
+							"    // ===========================\r",
+							"    const color = responseData.data;\r",
+							"    pm.test(\"Color object is valid\", function () {\r",
+							"        pm.expect(color.id).to.be.a(\"number\").and.to.be.above(0);\r",
+							"        pm.expect(color.name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(color.year).to.be.a(\"number\").and.to.be.above(1900);\r",
+							"        pm.expect(color.color).to.match(/^#[0-9A-Fa-f]{6}$/);\r",
+							"        pm.expect(color.pantone_value).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate ID matches requested ID\r",
+							"    // ===========================\r",
+							"    const requestedId = parseInt(pm.variables.get(\"color-id\"));\r",
+							"    pm.test(`Returned color ID matches requested ID (${requestedId})`, function () {\r",
+							"        pm.expect(color.id).to.eql(requestedId);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Validate Support Info\r",
+							"    // ===========================\r",
+							"    const support = responseData.support;\r",
+							"    pm.test(\"Support info is valid\", function () {\r",
+							"        pm.expect(support.url).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(support.text).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{color-endpoint}}/{{color-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{color-endpoint}}",
+						"{{color-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update complete specific color",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    id: { type: \"integer\" },\r",
+							"                    name: { type: \"string\", minLength: 1 },\r",
+							"                    year: { type: \"integer\" },\r",
+							"                    color: { type: \"string\", minLength: 4 },\r",
+							"                    pantone_value: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"id\", \"name\", \"year\", \"color\", \"pantone_value\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            support: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    url: { type: \"string\", minLength: 1 },\r",
+							"                    text: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"url\", \"text\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            _meta: { type: \"object\" },\r",
+							"            updatedAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"data\", \"support\", \"_meta\", \"updatedAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Updated Color Fields\r",
+							"    // ===========================\r",
+							"    const color = responseData.data;\r",
+							"\r",
+							"    pm.test(\"Updated color object is valid\", function () {\r",
+							"        pm.expect(color.id).to.be.a(\"number\").and.to.be.above(0);\r",
+							"        pm.expect(color.name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(color.year).to.be.a(\"number\").and.to.be.above(1900);\r",
+							"        pm.expect(color.color).to.match(/^#[0-9A-Fa-f]{6}$/);\r",
+							"        pm.expect(color.pantone_value).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Validate Support Info\r",
+							"    // ===========================\r",
+							"    const support = responseData.support;\r",
+							"    pm.test(\"Support info is valid\", function () {\r",
+							"        pm.expect(support.url).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(support.text).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Validate updatedAt field\r",
+							"    // ===========================\r",
+							"    pm.test(\"updatedAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.updatedAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.updatedAt);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 8️⃣ Validate Response Matches Request Data\r",
+							"    // ===========================\r",
+							"    const requestData = pm.request.body ? JSON.parse(pm.request.body.raw) : {};\r",
+							"    pm.test(\"Response data matches request data\", function () {\r",
+							"        if (requestData.data) {\r",
+							"            pm.expect(responseData.data.id).to.eql(requestData.data.id);\r",
+							"            pm.expect(responseData.data.name).to.eql(requestData.data.name);\r",
+							"            pm.expect(responseData.data.year).to.eql(requestData.data.year);\r",
+							"            pm.expect(responseData.data.color).to.eql(requestData.data.color);\r",
+							"            pm.expect(responseData.data.pantone_value).to.eql(requestData.data.pantone_value);\r",
+							"        }\r",
+							"        if (requestData.support) {\r",
+							"            pm.expect(responseData.support.url).to.eql(requestData.support.url);\r",
+							"            pm.expect(responseData.support.text).to.eql(requestData.support.text);\r",
+							"        }\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 9️⃣ Store Updated Values (Optional)\r",
+							"    // ===========================\r",
+							"    pm.collectionVariables.set(\"updated-color-name\", color.name);\r",
+							"    pm.collectionVariables.set(\"updated-color-year\", color.year);\r",
+							"    pm.collectionVariables.set(\"updated-color-hex\", color.color);\r",
+							"    console.log(\"Stored updated color info:\", color.name, color.year, color.color);\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 🔟 Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"data\": {\r\n        \"id\": 2,\r\n        \"name\": \"red\",\r\n        \"year\": 2007,\r\n        \"color\": \"#C74375\",\r\n        \"pantone_value\": \"19-2031\"\r\n    },\r\n    \"support\": {\r\n        \"url\": \"https://contentcaddy.io?utm_source=reqres&utm_medium=json&utm_campaign=referral\",\r\n        \"text\": \"Tired of writing endless social media content? Let Content Caddy generate it for you.\"\r\n    },\r\n    \"_meta\": {\r\n        \"powered_by\": \"🚀 ReqRes - Deploy backends in 30 seconds\",\r\n        \"upgrade_url\": \"https://app.reqres.in/upgrade\",\r\n        \"docs_url\": \"https://reqres.in\",\r\n        \"template_gallery\": \"https://app.reqres.in/templates\",\r\n        \"message\": \"This API is powered by ReqRes. Deploy your own backend in 30 seconds!\",\r\n        \"features\": [\r\n            \"30 Second Backend Templates\",\r\n            \"Custom API Endpoints\",\r\n            \"Data Persistence\",\r\n            \"Real-time Analytics\"\r\n        ],\r\n        \"upgrade_cta\": \"Upgrade to Pro for unlimited requests, custom endpoints, and data persistence\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{color-endpoint}}/{{color-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{color-endpoint}}",
+						"{{color-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update partial specific color",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// ===========================\r",
+							"// 1️⃣ Status Code Check\r",
+							"// ===========================\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"if (pm.response.code === 200) {\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 2️⃣ Parse Response JSON\r",
+							"    // ===========================\r",
+							"    const responseData = pm.response.json();\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 3️⃣ Schema Validation\r",
+							"    // ===========================\r",
+							"    const schema = {\r",
+							"        type: \"object\",\r",
+							"        properties: {\r",
+							"            data: {\r",
+							"                type: \"object\",\r",
+							"                properties: {\r",
+							"                    id: { type: \"integer\" },\r",
+							"                    name: { type: \"string\", minLength: 1 },\r",
+							"                    year: { type: \"integer\" },\r",
+							"                    color: { type: \"string\", minLength: 4 },\r",
+							"                    pantone_value: { type: \"string\", minLength: 1 }\r",
+							"                },\r",
+							"                required: [\"id\", \"name\", \"year\", \"color\", \"pantone_value\"],\r",
+							"                additionalProperties: false\r",
+							"            },\r",
+							"            updatedAt: { type: \"string\", minLength: 1 }\r",
+							"        },\r",
+							"        required: [\"data\", \"updatedAt\"],\r",
+							"        additionalProperties: false\r",
+							"    };\r",
+							"\r",
+							"    pm.test(\"Response matches the schema\", function () {\r",
+							"        pm.expect(tv4.validate(responseData, schema)).to.be.true;\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 4️⃣ Validate Updated Fields\r",
+							"    // ===========================\r",
+							"    const color = responseData.data;\r",
+							"\r",
+							"    pm.test(\"Updated color object is valid\", function () {\r",
+							"        pm.expect(color.id).to.be.a(\"number\").and.to.be.above(0);\r",
+							"        pm.expect(color.name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"        pm.expect(color.year).to.be.a(\"number\").and.to.be.above(1900);\r",
+							"        pm.expect(color.color).to.match(/^#[0-9A-Fa-f]{6}$/);\r",
+							"        pm.expect(color.pantone_value).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 5️⃣ Validate Response Matches Request Data\r",
+							"    // ===========================\r",
+							"    const requestData = pm.request.body ? JSON.parse(pm.request.body.raw) : {};\r",
+							"\r",
+							"    pm.test(\"Response data matches request data\", function () {\r",
+							"        if (requestData.data) {\r",
+							"            pm.expect(color.id).to.eql(requestData.data.id);\r",
+							"            pm.expect(color.name).to.eql(requestData.data.name);\r",
+							"            pm.expect(color.year).to.eql(requestData.data.year);\r",
+							"            pm.expect(color.color).to.eql(requestData.data.color);\r",
+							"            pm.expect(color.pantone_value).to.eql(requestData.data.pantone_value);\r",
+							"        }\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 6️⃣ Validate updatedAt field\r",
+							"    // ===========================\r",
+							"    pm.test(\"updatedAt is a valid ISO date string\", function () {\r",
+							"        const date = new Date(responseData.updatedAt);\r",
+							"        pm.expect(date.toISOString()).to.eql(responseData.updatedAt);\r",
+							"    });\r",
+							"\r",
+							"    // ===========================\r",
+							"    // 7️⃣ Response Time Check\r",
+							"    // ===========================\r",
+							"    pm.test(\"Response time is acceptable (<500ms)\", function () {\r",
+							"        pm.expect(pm.response.responseTime).to.be.below(500);\r",
+							"    });\r",
+							"\r",
+							"} else {\r",
+							"    console.warn(\"Status code is not 200. Skipping further tests.\");\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"data\": {\r\n        \"id\": 2,\r\n        \"name\": \"yellow\",\r\n        \"year\": 2025,\r\n        \"color\": \"#C74375\",\r\n        \"pantone_value\": \"19-2031\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/{{color-endpoint}}/{{color-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{color-endpoint}}",
+						"{{color-id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "delete specific color",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 204\", function () {\r",
+							"    pm.response.to.have.status(204);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "accept",
+						"value": "{{type}}"
+					},
+					{
+						"key": "x-api-key",
+						"value": "{{api-key}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/{{color-endpoint}}/{{color-id}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"{{color-endpoint}}",
+						"{{color-id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "color-endpoint",
+			"value": "unknown"
+		},
+		{
+			"key": "color-id",
+			"value": ""
+		},
+		{
+			"key": "updated-color-name",
+			"value": ""
+		},
+		{
+			"key": "updated-color-year",
+			"value": ""
+		},
+		{
+			"key": "updated-color-hex",
+			"value": ""
+		}
+	]
+}
